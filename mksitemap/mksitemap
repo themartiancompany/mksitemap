@@ -54,52 +54,209 @@ _global_variables() {
   make_date=""
   in_files=()
   out_file=""
+  parent_new=""
   color=""
   quiet=""
+}
+
+_in_files_check() {
+  local \
+    _in_files=() \
+    _directory_input \
+    _file_input
+  _in_files+=(
+    "$@"
+  )
+  _directory_input=0
+  _file_input=0
+  for _file in "${_in_files[@]}"; do
+    if [[ ! -e "${_file}" ]] && \
+       [[ ! -d "${_file}" ]]; then
+      _msg=(
+        "Input file '${_file}' does"
+        "not exist."
+      )
+      _msg_error \
+        "${_msg[*]}" \
+	1
+    elif [[ -e "${_file}" ]]; then
+      _file_input=$((
+        _file_input + 1))
+    elif [[ -d "${_file}" ]]; then
+      _directory_input=$((
+        _directory_input + 1))
+    fi
+  done
+  if (( "${_directory_input}" < 1 && \
+        "${_file_input}" < 1 )); then
+    _msg=(
+      "You can only have one input type between"
+      "directory or files."
+    )
+    _msg_error \
+      "${_msg[*]}" \
+      1
+  fi
+  if (( 1 < "${_directory_input}" )); then
+    _msg=(
+      "You can only have one input directory."
+    )
+    _msg_error \
+      "${_msg[*]}" \
+      1
+  fi
+}
+
+_out_file_check() {
+  local \
+    _out_file="${1}" \
+    _parent_new="${2}" \
+    _out_dir
+  _out_dir="$(
+    dirname \
+      "${_out_file}")"
+  if [[ "${_parent_new}" == "y" ]]; then
+    if [[ ! -d "${_out_dir}" ]]; then
+      _msg=(
+        "Option 'new directory'"
+        "is enabled, creating parent"
+        "directory."
+      )
+      _msg_info \
+        "${_msg[*]}"
+      mkdir \
+        -p \
+        "${_out_dir}"
+    fi
+  fi
+  if [[ ! -d "${_out_dir}" ]]; then
+    _msg=(
+      "Parent directory for output file"
+      "'${_out_file}', does not exist."
+      "if you want to enable it add the"
+      "'-p' option."
+    )
+    _msg_error \
+      "${_msg[*]}" \
+      1
+  fi
 }
 
 _mksitemap() {
   local \
     _out_file="${1}" \
+    _parent_new="${2}" \
     _in_files=() \
-    _hugin_executor_opts=() \
-    _pto_gen_opts=() \
-    _tmp_dir
+    _file \
+    _find_opts=()
   shift
   _in_files=(
     "$@"
   )
-  _rm_opts+=(
-    -r
+  _in_files_check \
+    "${_in_files[@]}"
+  _out_file_check \
+    "${_out_file}" \
+    "${_parent_new}"
+  _msg=(
+    "Building '${_out_file}'."
   )
-  if [[ "${quiet}" == "n" ]]; then
-    _rm_opts+=(
-      -v
-    )
-  fi
-  _tmp_dir="$(
-    mktemp \
-      -d)"
-  _pto_gen_opts+=(
-    -o
-      "${_tmp_dir}/picstitch.pto"
-  )
-  _hugin_executor_opts+=(
-    --stitching
-    --prefix="${_tmp_dir}/picstitch"
-  )
-  pto_gen \
-    "${_pt_gen_opts[@]}" \
-    "${_pics[@]}" \
-  hugin_executor \
-    "${_hugin_executor_opts[@]}" \
-    "${_tmp_dir}/picstitch.pto"
-  convert \
-    "${_tmp_dir}/picstitch.tif" \
-    "${_out_file}"
-  rm \
-    "${_rm_opts[@]}" \
-    "${_tmp_dir}"
+  _msg_info \
+    "${_msg[*]}"
+  for _file in "${_in_files[@]}"; do
+    if [[ -d "${_file}" ]]; then
+      _find_opts+=(
+        -type \
+          "f" \
+        -name \
+          "*.html"
+      )
+      find \
+        "${PWD}" \
+        "${_find_opts[@]}" |
+        while \
+          read \
+            -r \
+            "_file"; do
+          _msg=(
+            "Processing '${_file}'."
+          )
+          _msg_info \
+            "${_msg[*]}"
+          _rel_path="${_file#${PWD}\/}"
+          if [[ "${_rel_path}" == "index.html" ]]; then
+            _rel_path="/"
+          fi; \
+          _lastmod="$(
+            date \
+              -r \
+              "${_file}" \
+              +"%Y-%m-%d")"; \
+          echo \
+            "  <url>" >> \
+            "${_out_file}"; \
+          echo \
+            "    <loc>$(_HTTP_URL)/$${_rel_path}</loc>" >> \
+            "${_out_file}"; \
+          echo \
+            "    <lastmod>${_lastmod}</lastmod>" >> \
+            "${_out_file}"; \
+          echo \
+            "  </url>" >> \
+            "${_out_file}"; \
+        done || \
+        true; \
+    fi
+  done
+  cd \
+    "${_out_dir}"
+  echo \
+    '<?xml version="1.0" encoding="UTF-8"?>' > \
+    "sitemap.xml"; \
+  echo \
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' >> \
+    "sitemap.xml"; \
+  find \
+    "$${PWD}" \
+    -type \
+      "f" \
+    -name \
+      "*.html" | \
+    while \
+      read \
+        -r \
+        "_file"; do \
+      echo \
+        "$${_file}"; \
+      _rel_path="$$( \
+        basename \
+          "$${_file}")"; \
+      if [[ "$${_rel_path}" == "index.html" ]]; then \
+        _rel_path=""; \
+      fi; \
+      _lastmod="$$( \
+        date \
+          -r \
+          "$${_file}" \
+          +"%Y-%m-%d")"; \
+      echo \
+        "  <url>" >> \
+        "sitemap.xml"; \
+      echo \
+        "    <loc>$(_HTTP_URL)/$${_rel_path}</loc>" >> \
+        "sitemap.xml"; \
+      echo \
+        "    <lastmod>$${_lastmod}</lastmod>" >> \
+        "sitemap.xml"; \
+      echo \
+        "  </url>" >> \
+        "sitemap.xml"; \
+    done || \
+    true; \
+  echo \
+    '</urlset>' >> \
+    "sitemap.xml"; \
+
 }
 
 # Set defaults and, if present, overrides
@@ -119,12 +276,21 @@ _set_overrides() {
     "make" \
     "date" \
     "$(_get_date_human)"
+  _set_override \
+    "parent" \
+    "new" \
+    "n"
+  _set_override \
+    "out" \
+    "file" \
+    "${PWD}/sitemap.xml"
 }
 
 # Shows configuration options.
 _show_config() {
   _msg_info "${app_name} configuration"
-  _msg_info "              Stitch date:   ${stitch_date}"
+  _msg_info "                Make date:   ${make_date}"
+  _msg_info "            Create parent:   ${parent_new}"
   _msg_info "              Output file:   ${out_file}"
   _msg_info "              Input files:   ${in_files[@]}"
 }
@@ -262,6 +428,7 @@ done
 _show_config
 app_opts=(
   "${out_file}"
+  "${parent_new}"
   "${in_files[@]}"
 )
 _mksitemap \
