@@ -422,7 +422,7 @@ shift \
     OPTIND - 1 ))
 if (( $# < 1 )); then
   _msg=(
-    "No output file given."
+    "No input file given."
   )
   _msg_error \
     "${_msg[*]}" \
@@ -430,18 +430,24 @@ if (( $# < 1 )); then
   _usage \
     1
 fi
+_args=(
+  "$@"
+)
+_args_length="${#_args[@]}"
+if (( "${_args_length}" < 2 )); then
+  _args=(
+    "${PWD}/sitemap.xml"
+  )
+  _args_length="${#_args[@]}"
+fi
+_target_shift=$((
+  _args_length))
+in_files=(
+  "${_args[@]:0:${_target_shift}}"
+)
+shift \
+  "${_target_shift}"
 out_file="${1}"
-if (( $# < 2 )); then
-  _msg=(
-    "No input files given."
-  )
-  _msg_error \
-    "${_msg[*]}" \
-    0
-  _set_overrides
-  _usage \
-    1
-fi
 _set_overrides
 for _file in "${_in_files[@]}"; do
   _file_path="$(
