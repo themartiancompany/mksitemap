@@ -268,7 +268,7 @@ build-html-rst-pandoc:
 
 	cd \
 	  "build"; \
-	for _file in $(DOCS_RST_FILES); do \
+	for _file in $(RST_FILES); do \
 	  _msg=( \
 	    "Processing $${_file}" \
 	  ); \
