@@ -344,12 +344,14 @@ build-sitemap:
 	if [[ "$(_GHPAGES_CUSTOM_DOMAIN)" == "false" ]]; then \
 	  _DOMAIN="$(_GHPAGES_DOMAIN)"; \
 	fi; \
+	cd \
+	  "$(BUILD_DIR)"; \
 	mksitemap \
 	  -v \
 	  --domain \
 	  "$${_DOMAIN}" \
-	  "$(BUILD_DIR)" \
-	  "$(BUILD_DIR)/sitemap.xml"
+	  "$${PWD}" \
+	  "$${PWD}/sitemap.xml"
 
 install-man:
 
