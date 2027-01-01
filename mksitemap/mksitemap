@@ -205,7 +205,7 @@ _mksitemap() {
             "  <url>" >> \
             "${_out_file}"; \
           echo \
-            "    <loc>${_target_domain}/${_rel_path}</loc>" >> \
+            "    <loc>https://${_target_domain}/${_rel_path}</loc>" >> \
             "${_out_file}"; \
           echo \
             "    <lastmod>${_lastmod}</lastmod>" >> \
