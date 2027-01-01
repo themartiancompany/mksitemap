@@ -35,7 +35,8 @@ _DOMAIN_ROOT ?= humaninstrumentalityproject.org
 _DOMAIN ?= $(_PROJECT).$(_DOMAIN_ROOT)
 _DATA_DOMAIN ?= $(_PROJECT).data.$(_DOMAIN_ROOT)
 _GITHUB_NS ?= $(_NAMESPACE)
-_GHPAGES_HTTP_URL ?= https://$(_GITHUB_NS).github.io/$(_PROJECT)
+_GHPAGES_DOMAIN ?= $(_GITHUB_NS).github.io
+_GHPAGES_HTTP_URL ?= https://$(_GHPAGES_DOMAIN)/$(_PROJECT)
 _GHPAGES_DATA_HTTP_URL ?= https://$(_GITHUB_NS).github.io/$(_PROJECT)-data
 _HTTP_URL ?= https://$(_DOMAIN)
 _DATA_HTTP_URL ?= https://$(_DATA_DOMAIN)
@@ -333,6 +334,19 @@ gh-pages:
 	    -m \
 	    "Build HTML pages."
 
+build-sitemap:
+
+	_DOMAIN="$(_DOMAIN)"; \
+	if [[ "$(_GHPAGES_CUSTOM_DOMAIN)" == "false" ]]; then \
+	  _DOMAIN="$(_GHPAGES_DOMAIN)"; \
+	fi; \
+	mksitemap \
+	  -v \
+	  --domain \
+	  "$${_DOMAIN}" \
+	  "$(BUILD_DIR)" \
+	  "$(BUILD_DIR)/sitemap.xml"
+
 install-man:
 
 	cd \
@@ -360,6 +374,8 @@ publish-gh-pages:
 	  push \
 	    "origin-$(_GITHUB_NS)" \
 	    "gh-pages"
+
+uninstall: uninstall-man
 
 uninstall-man:
 
