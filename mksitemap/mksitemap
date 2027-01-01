@@ -289,6 +289,7 @@ Usage:
     [in-file]
     <out-file>
 
+
   options:
 
      -p
@@ -296,10 +297,12 @@ Usage:
 
         Creates parent directory if it doesn't exist.
 
+
      -h
      --help
 
         This message.
+
 
      -v
      --verbose
