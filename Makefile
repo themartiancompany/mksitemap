@@ -27,12 +27,14 @@
 
 SHELL ?= bash
 _VERSION ?= 0.0.0
-_PROJECT=mksitemap
+_PROGRAM=mksitemap
+_PROJECT=$(_PROGRAM)
+_NAMESPACE=themartiancompany
 _GHPAGES_CUSTOM_DOMAIN ?= true
 _DOMAIN_ROOT ?= humaninstrumentalityproject.org
 _DOMAIN ?= $(_PROJECT).$(_DOMAIN_ROOT)
 _DATA_DOMAIN ?= $(_PROJECT).data.$(_DOMAIN_ROOT)
-_GITHUB_NS ?= themartiancompany
+_GITHUB_NS ?= $(_NAMESPACE)
 _GHPAGES_HTTP_URL ?= https://$(_GITHUB_NS).github.io/$(_PROJECT)
 _GHPAGES_DATA_HTTP_URL ?= https://$(_GITHUB_NS).github.io/$(_PROJECT)-data
 _HTTP_URL ?= https://$(_DOMAIN)
@@ -47,16 +49,6 @@ BIN_DIR=$(DESTDIR)$(PREFIX)/bin
 LIB_DIR=$(DESTDIR)$(PREFIX)/lib/$(_PROJECT)
 MAN_DIR?=$(DATA_DIR)/man
 BUILD_DIR=build
-
-MD_FILES=\
-  $(wildcard \
-      *.md)
-RST_FILES=\
-  $(wildcard \
-      *.rst)
-SCRIPT_FILES=\
-  $(wildcard \
-      $(_PROJECT)/*)
 
 _INSTALL_FILE=\
   install \
@@ -73,6 +65,22 @@ _MAKE_EXE=\
 _MAKE_LINK=\
   ln \
     -sv
+
+DOC_FILES=\
+  $(wildcard \
+      *.rst) \
+  $(wildcard \
+      *.md)
+MD_FILES=\
+  $(wildcard \
+      *.md)
+RST_FILES=\
+  $(wildcard \
+      *.rst)
+SCRIPT_FILES=\
+  $(wildcard \
+      $(_PROJECT)/*)
+
 
 _BUILD_TARGETS:=\
   html
@@ -143,7 +151,7 @@ prepare-all:
 
 	git \
 	  submodule \
-	  --init \
+	  update \
 	  --recursive || \
 	true
 
@@ -316,6 +324,7 @@ gh-pages:
 	git \
 	  add \
 	    "COPYING" \
+	    "sitemap.xml" \
 	    *".html"; \
 	git \
  	  commit \
