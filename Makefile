@@ -210,16 +210,18 @@ html:
 	  build-html-md-$(HTML_GENERATOR); \
 	make \
 	  build-html-rst-$(HTML_GENERATOR); \
-	make \
-	  build-sitemap; \
-	cp \
-	  "build/README.html" \
-	  "build/index.html"; \
 	rm \
 	  -vf \
 	  "$${PWD}/build/favicon.html" \
-	  "$${PWD}/build/"*".tags.html" \
 	  "$${PWD}/build/dark-mode.html" \
+	  "$${PWD}/build/"*".tags.html" \
+	cp \
+	  "build/README.html" \
+	  "build/index.html"; \
+	make \
+	  build-sitemap; \
+	rm \
+	  -vf \
 	  "$${PWD}/build/"*".tags" \
 	  "$${PWD}/build/"*".md" \
 	  "$${PWD}/build/"*".rst";
