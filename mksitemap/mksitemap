@@ -55,6 +55,7 @@ _global_variables() {
   in_files=()
   out_file=""
   parent_new=""
+  target_domain=""
   color=""
   quiet=""
 }
@@ -146,10 +147,12 @@ _mksitemap() {
   local \
     _out_file="${1}" \
     _parent_new="${2}" \
+    _target_domain="${3}" \
     _in_files=() \
     _file \
     _find_opts=()
-  shift
+  shift \
+    3
   _in_files=(
     "$@"
   )
@@ -163,6 +166,12 @@ _mksitemap() {
   )
   _msg_info \
     "${_msg[*]}"
+  echo \
+    '<?xml version="1.0" encoding="UTF-8"?>' > \
+    "${_out_file}"; \
+  echo \
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' >> \
+    "${_out_file}"; \
   for _file in "${_in_files[@]}"; do
     if [[ -d "${_file}" ]]; then
       _find_opts+=(
@@ -185,7 +194,7 @@ _mksitemap() {
             "${_msg[*]}"
           _rel_path="${_file#${PWD}\/}"
           if [[ "${_rel_path}" == "index.html" ]]; then
-            _rel_path="/"
+            _rel_path=""
           fi; \
           _lastmod="$(
             date \
@@ -196,7 +205,7 @@ _mksitemap() {
             "  <url>" >> \
             "${_out_file}"; \
           echo \
-            "    <loc>$(_HTTP_URL)/$${_rel_path}</loc>" >> \
+            "    <loc>${_target_domain}/${_rel_path}</loc>" >> \
             "${_out_file}"; \
           echo \
             "    <lastmod>${_lastmod}</lastmod>" >> \
@@ -211,52 +220,11 @@ _mksitemap() {
   cd \
     "${_out_dir}"
   echo \
-    '<?xml version="1.0" encoding="UTF-8"?>' > \
-    "sitemap.xml"; \
-  echo \
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' >> \
-    "sitemap.xml"; \
-  find \
-    "$${PWD}" \
-    -type \
-      "f" \
-    -name \
-      "*.html" | \
-    while \
-      read \
-        -r \
-        "_file"; do \
-      echo \
-        "$${_file}"; \
-      _rel_path="$$( \
-        basename \
-          "$${_file}")"; \
-      if [[ "$${_rel_path}" == "index.html" ]]; then \
-        _rel_path=""; \
-      fi; \
-      _lastmod="$$( \
-        date \
-          -r \
-          "$${_file}" \
-          +"%Y-%m-%d")"; \
-      echo \
-        "  <url>" >> \
-        "sitemap.xml"; \
-      echo \
-        "    <loc>$(_HTTP_URL)/$${_rel_path}</loc>" >> \
-        "sitemap.xml"; \
-      echo \
-        "    <lastmod>$${_lastmod}</lastmod>" >> \
-        "sitemap.xml"; \
-      echo \
-        "  </url>" >> \
-        "sitemap.xml"; \
-    done || \
-    true; \
-  echo \
     '</urlset>' >> \
-    "sitemap.xml"; \
-
+    "${_out_file}"
+  _msg=(
+    "Successfully built '${_out_file}'."
+  )
 }
 
 # Set defaults and, if present, overrides
@@ -284,6 +252,10 @@ _set_overrides() {
     "out" \
     "file" \
     "${PWD}/sitemap.xml"
+  _set_override \
+    "target" \
+    "domain" \
+    "humaninstrumentalityproject.org"
 }
 
 # Shows configuration options.
@@ -400,6 +372,8 @@ while \
               1
           fi ;;
       esac ;;
+    t)
+      override_target_domain="y" ;;
     p)
       override_parent_new="y" ;;
     *)
