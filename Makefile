@@ -210,6 +210,8 @@ html:
 	  build-html-md-$(HTML_GENERATOR); \
 	make \
 	  build-html-rst-$(HTML_GENERATOR); \
+	ls \
+	  -lsh; \
 	rm \
 	  -vf \
 	  "$${PWD}/build/favicon.html" \
