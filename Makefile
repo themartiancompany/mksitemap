@@ -216,7 +216,7 @@ html:
 	  -vf \
 	  "$${PWD}/build/favicon.html" \
 	  "$${PWD}/build/dark-mode.html" \
-	  "$${PWD}/build/"*".tags.html" \
+	  "$${PWD}/build/"*".tags.html"; \
 	cp \
 	  "build/README.html" \
 	  "build/index.html"; \
