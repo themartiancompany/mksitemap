@@ -45,6 +45,9 @@ source \
 # are available
 _requirements() {
   _check_cmd \
+    "date" \
+    "coreutils"
+  _check_cmd \
     "find" \
     "findutils"
 }
@@ -149,6 +152,7 @@ _mksitemap() {
     _parent_new="${2}" \
     _target_domain="${3}" \
     _in_files=() \
+    _directory \
     _file \
     _find_opts=()
   shift \
@@ -174,6 +178,13 @@ _mksitemap() {
     "${_out_file}"; \
   for _file in "${_in_files[@]}"; do
     if [[ -d "${_file}" ]]; then
+      _directory="${_file}"
+      _directory="${_directory%\/}"
+      _msg=(
+        "Scanning directory '${_directory}'."
+      )
+      _msg_info \
+        "${_msg[*]}"
       _find_opts+=(
         -type \
           "f" \
@@ -181,7 +192,7 @@ _mksitemap() {
           "*.html"
       )
       find \
-        "${PWD}" \
+        "${_directory}" \
         "${_find_opts[@]}" |
         while \
           read \
@@ -192,7 +203,7 @@ _mksitemap() {
           )
           _msg_info \
             "${_msg[*]}"
-          _rel_path="${_file#${PWD}\/}"
+          _rel_path="${_file#${_directory}\/}"
           if [[ "${_rel_path}" == "index.html" ]]; then
             _rel_path=""
           fi; \
@@ -217,8 +228,6 @@ _mksitemap() {
         true; \
     fi
   done
-  cd \
-    "${_out_dir}"
   echo \
     '</urlset>' >> \
     "${_out_file}"
@@ -237,8 +246,6 @@ _set_overrides() {
   fi
   if [[ -v override_quiet ]]; then
     quiet="${override_quiet}"
-  elif [[ -z "${quiet}" ]]; then
-    quiet="y"
   fi
   _set_override \
     "make" \
@@ -292,8 +299,8 @@ Usage:
 
   options:
 
-     -d
-     --domain
+     -d <target-domain>,
+     --domain <domain>
 
         Set the target domain.
 
@@ -345,8 +352,8 @@ while \
         "${OPTARG}" in
         domain)
           override_target_domain="${OPTARG}" ;;
-	domain=*)
-          override_target_domain="${OPTARG#domain=}"
+        domain=*)
+          override_target_domain="${OPTARG#domain=}" ;;
         parent)
           override_parent_new="${OPTARG}"
           if [[ "${override_parent_new}" != "n" && \
@@ -370,12 +377,28 @@ while \
             _msg_error \
               "${_msg[*]}" \
               1
-          fi ;;
+          fi || \
+          true ;;
+        verbose)
+          override_quiet="n" ;;
+        verbose=*)
+          override_quiet="n"
+          override_verbose="${OPTARG#parent=}"
+          if [[ "${override_verbose}" != "y"  ]]; then
+            _msg=(
+              "Whether to override verbose"
+              "option can only be 'y' or 'n'."
+            )
+            _msg_error \
+              "${_msg[*]}" \
+              1
+          fi || \
+          true ;;
         *)
-          _arg="${_arg%=*}"
+          _arg="${OPTARG%=*}"
           if [[ " $(_crash_bash_words_params_get) " != *" ${_arg} "* ]]; then
             _msg=(
-              "Invalid argument '${OPTARG}'."
+              "Invalid option '${OPTARG}'."
             )
             _msg_error \
               "${_msg[*]}" \
@@ -383,14 +406,18 @@ while \
             _set_overrides
             _usage \
               1
-          fi ;;
-      esac ;;
+          fi || \
+          true ;;
+      esac || \
+      true ;;
     d)
       override_target_domain="${OPTARG}" ;;
     t)
       override_target_domain="y" ;;
     p)
       override_parent_new="y" ;;
+    v)
+      override_quiet="n" ;;
     *)
       if [[ " ${getopts_opts} " != *"${arg}"* ]]; then
         override_error="y"
@@ -403,7 +430,8 @@ while \
         _set_overrides
         _usage \
           1
-      fi ;;
+      fi || \
+      true ;;
   esac
 done
 shift \
@@ -430,7 +458,7 @@ if (( "${_args_length}" < 2 )); then
   _args_length="${#_args[@]}"
 fi
 _target_shift=$((
-  _args_length))
+  _args_length - 1))
 in_files=(
   "${_args[@]:0:${_target_shift}}"
 )
