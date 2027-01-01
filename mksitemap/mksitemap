@@ -308,16 +308,21 @@ _usage() {
       _usage_text << \
         ENDUSAGETEXT || true
 
-Stitches pictures together.
+Creates a sitemap which maps HTML files in a directory tree with a website.
 
 Usage:
 
   ${app_name}
     [options]
-    <out-file>
     [in-file]
+    <out-file>
 
   options:
+
+     -p
+     --parent
+
+        Creates parent directory if it doesn't exist.
 
      -h
      --help
@@ -357,6 +362,30 @@ while \
     -)
       case \
         "${OPTARG}" in
+        parent)
+          override_parent_new="${OPTARG}"
+          if [[ "${override_parent_new}" != "n" && \
+                "${override_parent_new}" != "y"  ]]; then
+            _msg=(
+              "Whether to create parent"
+              "option can only be 'y' or 'n'."
+            )
+            _msg_error \
+              "${_msg[*]}" \
+              1
+          fi ;;
+        parent=*)
+          override_parent_new="${OPTARG#parent=}"
+          if [[ "${override_parent_new}" != "n" && \
+                "${override_parent_new}" != "y"  ]]; then
+            _msg=(
+              "Whether to create parent"
+              "option can only be 'y' or 'n'."
+            )
+            _msg_error \
+              "${_msg[*]}" \
+              1
+          fi ;;
         *)
           _arg="${_arg%=*}"
           if [[ " $(_crash_bash_words_params_get) " != *" ${_arg} "* ]]; then
@@ -371,6 +400,8 @@ while \
               1
           fi ;;
       esac ;;
+    p)
+      override_parent_new="y" ;;
     *)
       if [[ " ${getopts_opts} " != *"${arg}"* ]]; then
         override_error="y"
