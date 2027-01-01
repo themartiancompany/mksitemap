@@ -346,10 +346,12 @@ build-sitemap:
 	fi; \
 	cd \
 	  "$(BUILD_DIR)"; \
+	ls \
+	  -lsh; \
 	mksitemap \
 	  -v \
 	  --domain \
-	  "$${_DOMAIN}" \
+	    "$${_DOMAIN}" \
 	  "$${PWD}" \
 	  "$${PWD}/sitemap.xml"
 
