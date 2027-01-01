@@ -1,3 +1,6 @@
 [submodule "man"]
 	path = man
 	url = https://github.com/themartiancompany/mksitemap-man
+[submodule "mksitemap/nodejs"]
+	path = mksitemap/nodejs
+	url = https://github.com/themartiancompany/mksitemap.js
