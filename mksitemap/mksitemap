@@ -292,6 +292,12 @@ Usage:
 
   options:
 
+     -d
+     --domain
+
+        Set the target domain.
+
+
      -p
      --parent
 
@@ -337,6 +343,10 @@ while \
     -)
       case \
         "${OPTARG}" in
+        domain)
+          override_target_domain="${OPTARG}" ;;
+	domain=*)
+          override_target_domain="${OPTARG#domain=}"
         parent)
           override_parent_new="${OPTARG}"
           if [[ "${override_parent_new}" != "n" && \
@@ -375,6 +385,8 @@ while \
               1
           fi ;;
       esac ;;
+    d)
+      override_target_domain="${OPTARG}" ;;
     t)
       override_target_domain="y" ;;
     p)
